@@ -14,11 +14,13 @@
    items.querySelectorAll('.dish').forEach(d=>{if(d.querySelector('.price'))decorations.set(section+'-'+oldIndex++,Array.from(d.querySelectorAll('h3 .icon')).map(n=>n.cloneNode(true)));});
    const fragment=document.createDocumentFragment(),bar=screen.querySelector('.category-bar');if(bar)bar.replaceChildren();
    for(const c of catalog.categories.filter(c=>c.section===section)){
+    const products=catalog.products.filter(p=>p.category_id===c.id);
+    if(!products.length)continue;
     const anchor=c.id.replace(section+'-',section+'-'+lang+'-');
     const originalHeading=screen.querySelector('[id="'+anchor+'"]');
     const heading=originalHeading?.tagName==='H2'?originalHeading.cloneNode(true):el('h2',localized(c.names,lang));heading.id=anchor;fragment.append(heading);
     if(bar){const b=el('button',localized(c.names,lang));b.type='button';b.setAttribute('aria-controls',anchor);bar.append(b);}
-    for(const p of catalog.products.filter(p=>p.category_id===c.id)){
+    for(const p of products){
      const dish=el('article',undefined,'dish');dish.dataset.productId=p.id;
      const line=el('div',undefined,'line'),title=el('h3',localized(p.names,lang));title.append(...(decorations.get(p.id)||[]));
      line.append(title,el('span',p.prices.map(v=>money(v.cents,lang)).join(' / '),'price'));dish.append(line);
